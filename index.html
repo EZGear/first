@@ -69,8 +69,13 @@ details.help ol{margin:10px 0 0 18px;line-height:1.6;font-weight:600;font-size:1
 .prog i{display:block;height:100%;width:100%;background:var(--orange);transform-origin:left}
 .shrink{animation:shrink linear forwards}
 @keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.rd-num{font-weight:800;font-size:clamp(18px,2.2vw,28px);opacity:.85}
+.rd-q{background:#fff;color:var(--navy);font-weight:800;font-size:clamp(28px,4.6vw,64px);line-height:1.18;text-align:center;padding:clamp(22px,3vw,44px) clamp(24px,4vw,60px);border-radius:18px;max-width:min(1200px,94vw);box-shadow:0 6px 0 rgba(0,0,0,.25);animation:qPop .5s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes qPop{from{transform:scale(.85);opacity:0}}
+@keyframes qUp{from{transform:translateY(32vh) scale(1.18)}}
+@keyframes tileIn{from{transform:translateY(60px);opacity:0}}
 /* host question */
-.qtext{background:#fff;color:var(--navy);font-weight:800;font-size:clamp(24px,3.4vw,48px);line-height:1.2;text-align:center;padding:22px 28px;margin:20px 20px 0;border-radius:14px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.qtext{animation:qUp .55s cubic-bezier(.2,.8,.2,1) backwards;background:#fff;color:var(--navy);font-weight:800;font-size:clamp(24px,3.4vw,48px);line-height:1.2;text-align:center;padding:22px 28px;margin:20px 20px 0;border-radius:14px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .qmid{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;padding:20px 28px}
 .timer{width:clamp(90px,10vw,140px);aspect-ratio:1;border-radius:50%;background:var(--orange);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(36px,4.6vw,64px)}
 .timer.low{background:var(--c0);color:#fff;animation:pulse .5s ease infinite alternate}
@@ -84,11 +89,12 @@ details.help ol{margin:10px 0 0 18px;line-height:1.6;font-weight:600;font-size:1
 .col.dim{opacity:.35}
 .mid-info{display:flex;flex-direction:column;align-items:center;gap:10px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px 20px}
-.tile{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:10px;font-weight:800;font-size:clamp(18px,2.4vw,34px);text-align:left;min-height:clamp(70px,12vh,120px);box-shadow:0 5px 0 rgba(0,0,0,.25);color:#fff;transition:opacity .3s}
+.tile{animation:tileIn .45s cubic-bezier(.2,.8,.2,1) backwards;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:10px;font-weight:800;font-size:clamp(18px,2.4vw,34px);text-align:left;min-height:clamp(70px,12vh,120px);box-shadow:0 5px 0 rgba(0,0,0,.25);color:#fff;transition:opacity .3s}
 .tile svg{flex:none;width:clamp(30px,3.4vw,52px);height:clamp(30px,3.4vw,52px)}
 .tile .tx{flex:1}
 .tile .mk{flex:none;font-size:clamp(26px,3vw,44px);font-weight:900}
 .tile.dim{opacity:.28}
+.tile:nth-child(1){animation-delay:.25s}.tile:nth-child(2){animation-delay:.33s}.tile:nth-child(3){animation-delay:.41s}.tile:nth-child(4){animation-delay:.49s}
 .t0{background:var(--c0)}.t1{background:var(--c1)}.t2{background:var(--c2)}.t3{background:var(--c3)}
 .host-ctrl{display:flex;gap:10px}
 /* scoreboard */
@@ -242,7 +248,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 
 <!-- HOST: get ready -->
 <section class="screen" id="s-ready">
-  <div class="center"><p class="topic" id="rd-topic"></p><p class="big" id="rd-num"></p><div class="prog"><i id="rd-bar"></i></div></div>
+  <div class="center" style="gap:28px"><p class="rd-num" id="rd-num"></p><p class="rd-q" id="rd-q"></p><div class="prog"><i id="rd-bar"></i></div><p class="topic" id="rd-topic"></p></div>
 </section>
 
 <!-- HOST: question / reveal -->
@@ -442,10 +448,12 @@ function nextQuestion(){
   if (H.q >= TOTAL) return showFinal();
   H.ph = 'ready'; publish();
   const Q = QS[H.q];
+  const readMs = Math.min(7000, Math.max(4000, 2000 + Q.q.length * 45));
   $('rd-topic').textContent = Q.topic; $('rd-num').textContent = 'Question ' + (H.q + 1) + ' of ' + TOTAL;
-  const bar = $('rd-bar'); bar.classList.remove('shrink'); void bar.offsetWidth; bar.style.animationDuration = '3s'; bar.classList.add('shrink');
+  $('rd-q').textContent = Q.q;
+  const bar = $('rd-bar'); bar.classList.remove('shrink'); void bar.offsetWidth; bar.style.animationDuration = readMs + 'ms'; bar.classList.add('shrink');
   show('s-ready');
-  clearTimeout(H.readyTo); H.readyTo = setTimeout(showQuestion, 3000);
+  clearTimeout(H.readyTo); H.readyTo = setTimeout(showQuestion, readMs);
 }
 function tilesHTML(Q, clickable){
   return Q.a.map((t, i) => '<' + (clickable ? 'button' : 'div') + ' class="tile t' + i + '" data-i="' + (i + 1) + '">' + SHAPES[i] + '<span class="tx">' + esc(t) + '</span><span class="mk"></span></' + (clickable ? 'button' : 'div') + '>').join('');
